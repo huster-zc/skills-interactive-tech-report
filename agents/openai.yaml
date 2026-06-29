@@ -1,4 +1,4 @@
 ﻿interface:
   display_name: "Interactive Tech Report"
-  short_description: "Build Chinese interactive HTML tech reports"
-  default_prompt: "Use $interactive-tech-report to turn technical material into a Chinese single-file interactive HTML report."
+  short_description: "Build Chinese interactive HTML reports with dual themes"
+  default_prompt: "Use $interactive-tech-report to turn technical material into a Chinese single-file interactive HTML report with dark/light themes, search, and complete-report printing."

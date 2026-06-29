@@ -1,13 +1,13 @@
 ---
 name: interactive-tech-report
-description: Use when Codex needs to create or revise a Chinese single-file interactive technical research report or offline HTML web report with same-page hash routing, browser back/forward support, fixed sidebar navigation, architecture diagrams, searchable/filterable catalogues, dark technical styling, print styles, and mobile-responsive interactions.
+description: Use when Codex needs to create or revise a Chinese single-file interactive technical research report or offline HTML web report with same-page hash routing, browser back/forward support, fixed sidebar navigation, clickable architecture diagrams, searchable/filterable catalogues, explicit dark and light themes, a bottom-left utility dock for search/theme/print, complete-report print styles, and mobile-responsive interactions.
 ---
 
 # Interactive Tech Report
 
 ## Overview
 
-用于生成中文主体的单文件交互式技术调研报告。目标不是普通长文页面，而是一个可离线打开、可导航、可搜索、可筛选、可打印的专业报告型 Web artifact；专业术语、模型名、论文名、API 名和英文文献标题可保留英文。
+用于生成中文主体的单文件交互式技术调研报告。目标不是普通长文页面，而是一个可离线打开、可导航、可搜索、可筛选、可切换黑暗/明亮双主题、可打印完整报告的专业报告型 Web artifact；专业术语、模型名、论文名、API 名和英文文献标题可保留英文。
 
 ## Core Pattern
 
@@ -25,11 +25,12 @@ description: Use when Codex needs to create or revise a Chinese single-file inte
 
 ## Visual System
 
-保持深色科技报告气质，但避免装饰压过内容。
+必须实现黑暗与明亮双主题，默认黑暗主题。两套主题都要是完整、可读、可长期浏览的报告界面，不能只通过全局 `opacity`、`filter`、`mix-blend-mode`、反色、半透明遮罩或灰蒙覆盖层伪装浅色主题。
 
-- 使用 CSS variables 定义主题：`--bg #06101c`、`--panel #0b1827`、`--panel2 #102236`、`--text #eef6ff`、`--muted #9eb2c8`、`--line #24405c`。
-- 强调色按语义分配：blue 用于数据/导航，cyan 用于特征/搜索，purple 用于 AI/规划，orange 用于模型/代理，green 用于优化/闭环，red 用于风险/验证。
-- 背景可使用轻量 `radial-gradient` 和网格纹理；不要使用大面积单色紫蓝渐变、装饰性浮球或无信息价值的插画。
+- 使用 CSS variables 定义主题，推荐在 `:root[data-theme="dark"]` 与 `:root[data-theme="light"]` 上分别声明完整变量。黑暗主题示例：`--bg #06101c`、`--panel #0b1827`、`--panel2 #102236`、`--text #eef6ff`、`--muted #9eb2c8`、`--line #24405c`。明亮主题示例：`--bg #eaf2f8`、`--panel #ffffff`、`--panel2 #f3f8fc`、`--text #0e2538`、`--muted #5f7690`、`--line #c9d9e8`。
+- 主题变量必须覆盖全局背景、侧栏、导航项、左下角控制区、正文卡片、表格、矩阵、表单控件、弹窗、搜索遮罩、架构图节点和打印相关颜色。
+- 强调色按语义分配：blue 用于数据/导航，cyan 用于特征/搜索，purple 用于 AI/规划，orange 用于模型/代理，green 用于优化/闭环，red 用于风险/验证；在黑暗和明亮主题下都要保证对比度。
+- 背景可使用轻量 `radial-gradient` 和网格纹理；不要使用大面积单色紫蓝渐变、装饰性浮球或无信息价值的插画；浅色主题不要出现整页灰色遮罩或内容被压暗的状态。
 - 字体优先中文系统栈：`"Microsoft YaHei","Noto Sans CJK SC","PingFang SC",system-ui,-apple-system,sans-serif`。
 - 页面英雄区使用大标题、eyebrow、小段摘要和返回封面按钮；正文区域使用 `article-shell` 限宽，表格放入横向滚动容器。
 - 卡片半径控制在 12-22px；报告正文卡片可略圆，工具按钮保持紧凑。
@@ -62,6 +63,17 @@ description: Use when Codex needs to create or revise a Chinese single-file inte
 
 如果主题不是技术研发，也保留这套节奏：先判断，再拆解基础，再给体系，再给可执行路线。
 
+## Sidebar Utility Dock
+
+桌面端必须在固定侧栏左下角提供一个紧凑工具区，作为全局功能入口。工具区不要放在主内容区底部，也不要只做成文字按钮。
+
+- 工具区固定在侧栏底部，位于导航滚动区下方；导航内容滚动时，工具区保持可见。
+- 按钮从左到右依次为：搜索、主题切换、打印完整报告。使用等宽等高的方形或近方形图标按钮，参考 44-52px 尺寸；按钮之间留 8-12px 间距。
+- 搜索按钮打开全文搜索遮罩；主题按钮在黑暗/明亮主题之间切换；打印按钮调用完整报告打印流程。
+- 每个按钮必须有 `aria-label`、`title` 或 tooltip，图标可用字符、内联 SVG 或现有图标库；不要只依赖颜色表达含义。
+- 当前焦点、hover、active 状态必须在黑暗和明亮主题下都清晰可见。
+- 820px 以下可把同一组全局操作放入移动 topbar 或移动菜单底部，但功能、顺序和可访问名称必须保持一致。
+
 ## Interaction Requirements
 
 实现这些交互时保持语义 HTML 和键盘可用性：
@@ -74,12 +86,13 @@ description: Use when Codex needs to create or revise a Chinese single-file inte
 - **Progress bar**：固定在顶部，基于 `scrollY / (scrollHeight - innerHeight)` 更新宽度。
 - **Mobile navigation**：桌面固定侧栏；820px 以下隐藏侧栏，显示 sticky topbar 和全屏移动菜单。
 - **Feature tabs**：用 `data-feature` 和 `data-feature-panel` 控制 active 状态。
-- **Search overlay**：`Ctrl/Cmd+K` 打开全文搜索，`Escape` 关闭；搜索所有 route page 的 `textContent`，结果显示专题名和摘录，点击后跳转。
-- **Theme toggle**：深色为默认；可切换 `.light-theme`，用 `localStorage` 保存。
+- **Search overlay**：左下角搜索按钮或 `Ctrl/Cmd+K` 打开全文搜索，`Escape` 关闭；搜索所有 route page 的 `textContent`，结果显示专题名和摘录，点击后跳转。遮罩可以压暗背景，但搜索面板本身必须使用当前主题变量，不能让浅色主题整页变灰不可读。
+- **Theme toggle**：黑暗主题为默认；可切换到明亮主题，推荐写入 `document.documentElement.dataset.theme = 'dark' | 'light'`，用 `localStorage` 保存。切换后侧栏、正文、搜索、弹窗、表格、架构图和左下角控制区必须同时更新。
 - **Structured catalogue**：把模型/工具/方案写成 JSON array；支持关键词输入、select 筛选、重置、结果计数、空状态。
 - **Dialog details**：点击 catalogue 卡片打开 `<dialog>`；没有 `showModal` 时回退到 `open` 属性。
 - **Capability matrix**：对 catalogue 中的能力维度生成矩阵；允许折叠/展开。
-- **Print mode**：`@media print` 展开所有 route pages，隐藏导航、搜索、控制面板和弹窗，正文转浅色。
+- **Print full report**：左下角打印按钮必须调用 `window.print()` 或等效浏览器打印入口，语义为“打印完整报告”，不是只打印当前 route。
+- **Print mode**：`@media print` 展开所有 route pages 和节点详情所需内容，隐藏导航、搜索、左下角控制区、筛选器和弹窗，正文转浅色。打印预览必须不依赖当前交互状态也能阅读完整报告。
 - **Copy code**：点击 `pre` 复制文本；失败时静默降级。
 
 ## Data And Safety
@@ -155,6 +168,32 @@ function escapeHtml(value) {
 }
 ```
 
+左下角全局工具区和主题初始化至少应覆盖下列结构：
+
+```html
+<div class="utility-dock" aria-label="全局工具">
+  <button type="button" class="utility-btn" data-open-search aria-label="打开全文搜索" title="搜索">⌕</button>
+  <button type="button" class="utility-btn" data-theme-toggle aria-label="切换明亮主题" title="主题">◐</button>
+  <button type="button" class="utility-btn" data-print-report aria-label="打印完整报告" title="打印完整报告">⎙</button>
+</div>
+```
+
+```javascript
+const root = document.documentElement;
+const savedTheme = localStorage.getItem('report-theme');
+root.dataset.theme = savedTheme === 'light' ? 'light' : 'dark';
+
+function toggleTheme() {
+  const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+  root.dataset.theme = next;
+  localStorage.setItem('report-theme', next);
+}
+
+document.querySelector('[data-theme-toggle]')?.addEventListener('click', toggleTheme);
+document.querySelector('[data-open-search]')?.addEventListener('click', openSearch);
+document.querySelector('[data-print-report]')?.addEventListener('click', () => window.print());
+```
+
 CSS 中如果 cover 页面需要 `display: grid` 等特殊布局，必须用 active 限定，避免覆盖 `.route-page { display: none; }`：
 
 ```css
@@ -162,6 +201,32 @@ CSS 中如果 cover 页面需要 `display: grid` 等特殊布局，必须用 act
 .route-page.active { display: block; }
 .route-page.cover:not(.active) { display: none; }
 .route-page.cover.active { display: grid; }
+```
+
+侧栏滚动区和工具区需要分层，避免工具按钮被长导航挤出视口：
+
+```css
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+}
+.side-nav {
+  flex: 1;
+  overflow: auto;
+}
+.utility-dock {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 12px;
+  border-top: 1px solid var(--line);
+}
+.utility-btn {
+  min-width: 44px;
+  min-height: 44px;
+}
 ```
 
 ## Quality Checklist
@@ -172,10 +237,12 @@ CSS 中如果 cover 页面需要 `display: grid` 等特殊布局，必须用 act
 - 点击任意模块不会打开新 HTML 页面；URL 只变成 `#/route-id`，浏览器后退/前进能恢复上一个/下一个专题。
 - 架构图节点可点击且可键盘触发；需要节点级说明时，每个节点都进入 `#/node?node=<id>` 并渲染专属详情。
 - 进入 `#/node?node=<id>` 后，DOM 中只有 `node` route 可见，cover/主页流程图的 computed `display` 必须是 `none`。
-- 搜索、筛选、弹窗、主题切换、打印入口都可用。
+- 左下角全局工具区固定可见，三个按钮从左到右依次是搜索、主题、打印完整报告；按钮有可访问名称和清晰焦点态。
+- 搜索、筛选、弹窗、主题切换、打印入口都可用；搜索按钮和 `Ctrl/Cmd+K` 打开同一个全文搜索遮罩。
+- 黑暗和明亮主题都完整可读；浅色主题不是灰色蒙层、透明度降低、反色滤镜或局部换色。
 - 移动端 480px、820px、桌面宽屏下文字不溢出、不遮挡。
 - 表格、矩阵和长代码块在窄屏可滚动。
-- 打印预览不依赖交互状态也能读完整报告。
+- 打印预览不依赖交互状态也能读完整报告，且不会只打印当前 route。
 - 中文为主体；英文术语只在模型、论文、标准、API、代码和专业名词中使用。
 - 单文件可离线打开；除参考链接外没有运行时网络依赖。
 - 运行生成、预览或验证命令前，已经确认当前 shell、OS、cwd、工具可用性和路径转义方式。
@@ -191,6 +258,9 @@ CSS 中如果 cover 页面需要 `display: grid` 等特殊布局，必须用 act
 - 用未经转义的数据拼接 HTML。
 - 移动端保留过宽网格，导致按钮、表格或 SVG 压缩到不可读。
 - 打印模式仍显示导航、筛选器或弹窗。
+- 左下角只放“主题/搜索”两个文字按钮，缺少打印完整报告入口，或按钮顺序与搜索、主题、打印不一致。
+- 用全局遮罩、透明度、filter 或反色伪装明亮主题，导致内容整体发灰、发暗或不可读。
+- 打印按钮只打印当前可见专题，没有在 `@media print` 中展开所有 route pages。
 - 用大量装饰图形替代专业内容和可追溯证据。
 - 在 PowerShell 中直接套用 Bash 命令，或在 Bash 中套用 PowerShell cmdlet，靠失败后重试来发现环境。
 - 未确认 `node`、`python`、`rg` 或本地服务器可用性就启动预览/验证流程。
@@ -202,3 +272,4 @@ CSS 中如果 cover 页面需要 `display: grid` 等特殊布局，必须用 act
 - 使用 Playwright 验证前，确认 Playwright 包和浏览器二进制都可用；若 bundled runtime 能加载 Playwright 但缺少默认浏览器，搜索本机 Chrome/Edge 可执行文件，并用 `chromium.launch({ executablePath })` 运行验证。
 - 如果浏览器表现仍是旧逻辑，先刷新当前 tab，再检查 DOM 中的 active route、visible route 和关键元素 computed style，避免把缓存/旧 DOM 误判成新实现缺陷。
 - 最低浏览器 QA：从封面点击一个节点，确认 URL 变为 `#/node?node=<id>`；正文标题变为该节点名称；cover route 不可见；浏览器后退能回到封面或上一个专题。
+- 主题与工具区 QA：确认默认黑暗主题可读；点击左下角主题按钮后 `document.documentElement.dataset.theme` 变为 `light` 且页面不是灰蒙遮罩；左下角按钮顺序为搜索、主题、打印完整报告；点击搜索出现全文搜索遮罩；点击打印进入完整报告打印预览。
