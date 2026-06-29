@@ -1,0 +1,37 @@
+# Local Codex / agent workspace
+.agents/
+.codex/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temporary files, logs, and generated previews
+*.log
+*.tmp
+*.bak
+tmp/
+temp/
+.cache/
+outputs/
+
+# Optional development dependencies and caches
+node_modules/
+dist/
+build/
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+
+# Local secrets
+.env
+.env.*
+!.env.example
