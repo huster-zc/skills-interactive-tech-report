@@ -100,7 +100,10 @@ description: Use when Codex needs to create or revise a Chinese single-file inte
 - **Choose native syntax**：PowerShell 环境优先使用 `Get-Content -LiteralPath`、`Set-Content -Encoding utf8`、`Select-String`、`Get-ChildItem`、`Remove-Item -LiteralPath`、`Start-Process`；Bash 环境才使用 `cat`、`grep`、`sed`、`rm`、here-doc、`&&` 等语法。
 - **Validate executables**：运行 `node`、`python`、`python3`、`rg`、浏览器或本地服务器前，先用当前 shell 的发现命令确认存在；不存在时使用 Codex app 已提供的 outputs 预览或 bundled runtime，不要盲目假设 PATH 正常。
 - **Quote paths correctly**：Windows 路径使用 `-LiteralPath` 或单引号包裹，避免空格、括号、中文和反斜杠被误解析；Bash 路径使用单引号或数组参数，避免未转义空格和 glob。
+- **UTF-8 reads**：在 PowerShell 读取中文 `SKILL.md`、Markdown、JSON、HTML 模板或项目资料时，必须使用 `Get-Content -LiteralPath <path> -Encoding UTF8 -Raw`；不要依赖 PowerShell 默认编码。
 - **Encoding check**：在 Windows PowerShell 5 写入或执行含中文的脚本时，显式使用 UTF-8；脚本文件若要由 Windows PowerShell 解析，优先保存为 UTF-8 with BOM，或改用 Node/Python UTF-8 读写。
+- **Sandboxed output path**：生成报告时优先写入当前 workspace 或 `/outputs/` 可写路径。若用户指定的最终路径在 writable roots 之外，或中文路径写入返回 `EPERM`，不要误判为目录只读；先生成到 workspace 中的 HTML，再用提升权限复制或重新执行写入，并说明原因。
+- **Git status warnings**：`git status` 若只提示无法访问全局 ignore 文件，例如 `C:\Users\<user>/.config/git/ignore`，视为非阻塞警告。需要干净输出时可用 `git -c core.excludesfile= status --short`，但不要因此判定报告生成或验证失败。
 - **Preview command choice**：预览单文件报告时，先判断是否已有 Codex app 的 `/outputs/` URL；只有在确实需要自建服务且 `node` 可用时，才创建或启动本地 static server。
 
 ## Implementation Skeleton
@@ -176,6 +179,7 @@ CSS 中如果 cover 页面需要 `display: grid` 等特殊布局，必须用 act
 - 中文为主体；英文术语只在模型、论文、标准、API、代码和专业名词中使用。
 - 单文件可离线打开；除参考链接外没有运行时网络依赖。
 - 运行生成、预览或验证命令前，已经确认当前 shell、OS、cwd、工具可用性和路径转义方式。
+- 中文资料读取、目标路径写入、浏览器二进制 fallback、`git status` 非阻塞警告均已处理。
 
 ## Common Mistakes
 
@@ -195,5 +199,6 @@ CSS 中如果 cover 页面需要 `display: grid` 等特殊布局，必须用 act
 
 - 在 Codex app 内预览输出文件时，优先使用 app 已暴露的 `http://127.0.0.1:<port>/outputs/<file>.html#/route` 或直接打开生成的单文件 HTML；不要默认依赖自写 `static-server.js` + `Start-Process`，因为 Windows PATH/环境继承可能导致 Node 启动失败。
 - 如果确实需要命令行启动预览或验证，先按 “Command Environment And Validation” 判断当前 shell 和工具路径，再写对应 shell 的命令。
+- 使用 Playwright 验证前，确认 Playwright 包和浏览器二进制都可用；若 bundled runtime 能加载 Playwright 但缺少默认浏览器，搜索本机 Chrome/Edge 可执行文件，并用 `chromium.launch({ executablePath })` 运行验证。
 - 如果浏览器表现仍是旧逻辑，先刷新当前 tab，再检查 DOM 中的 active route、visible route 和关键元素 computed style，避免把缓存/旧 DOM 误判成新实现缺陷。
 - 最低浏览器 QA：从封面点击一个节点，确认 URL 变为 `#/node?node=<id>`；正文标题变为该节点名称；cover route 不可见；浏览器后退能回到封面或上一个专题。
